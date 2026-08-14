@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # The build must be reproducible: a clean build may not change the
+      # committed artifacts (users install from a clone without building).
+      - name: Verify generated artifacts are up to date
+        run: git diff --exit-code -- lib/ cordis.patch.yml
